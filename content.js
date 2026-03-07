@@ -364,7 +364,7 @@
             detailedView.append(err);
         }
 
-        console.debug("[Gamalytic] Raw API response:", raw);
+        if (raw != null) console.debug("[Gamalytic] Raw API response:", raw);
         console.debug("[Gamalytic] Extracted values:", {
             copiesSold,
             revenue,
