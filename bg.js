@@ -1,3 +1,18 @@
+chrome.runtime.onInstalled.addListener(() => {
+    chrome.contextMenus.create({
+        id: "openInGamalytic",
+        title: "Open in Gamalytic",
+        documentUrlPatterns: ["https://store.steampowered.com/app/*"],
+    });
+});
+
+chrome.contextMenus.onClicked.addListener(async (_info, tab) => {
+    if (_info.menuItemId !== "openInGamalytic" || !tab?.url) return;
+    const m = tab.url.match(/store\.steampowered\.com\/app\/(\d+)/);
+    if (!m) return;
+    chrome.tabs.create({ url: `https://gamalytic.com/game/${m[1]}` });
+});
+
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg?.type !== "fetchGamalytic") return;
 
@@ -60,3 +75,4 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     })();
     return true; // keep channel open for async sendResponse
 });
+

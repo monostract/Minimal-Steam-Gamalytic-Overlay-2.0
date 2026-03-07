@@ -2,7 +2,7 @@
     "manifest_version": 3,
     "name": "Steam + Gamalytic overlay",
     "version": "0.0.1",
-    "permissions": ["storage"],
+    "permissions": ["storage", "contextMenus", "tabs"],
     "host_permissions": [
         "https://store.steampowered.com/*",
         "https://gamalytic.com/*"
