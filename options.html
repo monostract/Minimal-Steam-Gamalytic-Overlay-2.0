@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Gamalytic overlay options</title>
+    <style>
+        body { font: 14px system-ui, sans-serif; padding: 16px; max-width: 480px; }
+        label { display: block; margin-bottom: 4px; font-weight: 500; }
+        input[type="password"] { width: 100%; padding: 8px; margin-bottom: 12px; box-sizing: border-box; }
+        button { padding: 8px 16px; }
+        p { color: #666; font-size: 12px; margin-top: 0; }
+        a { color: #1a73e8; }
+    </style>
+</head>
+<body>
+    <h2>Gamalytic overlay options</h2>
+    <label for="apiKey">Gamalytic API key</label>
+    <input type="password" id="apiKey" placeholder="Paste your API key" autocomplete="off">
+    <p>The Gamalytic API requires an API key. Get one from the <a href="https://gamalytic.com/profile" target="_blank" rel="noopener">API keys</a> section at the bottom of your profile page.</p>
+    <button id="save">Save</button>
+    <span id="status"></span>
+    <script src="options.js"></script>
+</body>
+</html>

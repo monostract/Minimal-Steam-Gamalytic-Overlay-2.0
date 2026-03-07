@@ -28,8 +28,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
             }
 
             // Fetch fresh data
+            const { gamalytic_api_key } = await chrome.storage.local.get("gamalytic_api_key");
+            const headers = { accept: "application/json" };
+            if (gamalytic_api_key) headers["Authorization"] = `Bearer ${gamalytic_api_key}`;
             const url = `https://api.gamalytic.com/game/${appId}`;
-            const res = await fetch(url, { headers: { accept: "application/json" } });
+            const res = await fetch(url, { headers });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
 

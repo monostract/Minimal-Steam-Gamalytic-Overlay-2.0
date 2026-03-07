@@ -29,7 +29,11 @@ A Chrome extension that adds Gamalytic game analytics data as an overlay on Stea
     - Select the project folder (`steam-gamalytic-overlay`)
     - The extension should now appear in your extensions list
 
-4. **Use the extension**
+4. **Set your API key** (required — the Gamalytic API returns 403 without it)
+    - Right-click the extension icon → Options, or go to `chrome://extensions` → find this extension → Details → Extension options
+    - Paste your API key from [Gamalytic profile → API keys](https://gamalytic.com/profile) and click Save
+
+5. **Use the extension**
     - Navigate to any Steam game page (e.g., `https://store.steampowered.com/app/730/`)
     - Look for the dark overlay box in the top-right corner
     - Click the overlay to open the game's Gamalytic page
