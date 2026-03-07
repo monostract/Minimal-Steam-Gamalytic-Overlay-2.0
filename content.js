@@ -129,6 +129,12 @@
         return Number.isFinite(n) ? "$" + Math.round(n).toLocaleString() : String(v);
     }
 
+    function fmtCompactMoney(v) {
+        if (v == null) return "N/A";
+        const n = Number(v);
+        return Number.isFinite(n) ? "$" + fmtCompact(n) : String(v);
+    }
+
     function fmtPrice(v) {
         if (v == null) return "N/A";
         const n = Number(v);
@@ -477,6 +483,7 @@
                 const spark = document.createElement("div");
                 spark.style.marginTop = "6px";
                 spark.style.position = "relative";
+                spark.style.width = "100%";
                 const label = document.createElement("div");
                 label.textContent = "Sales trend";
                 label.style.opacity = "0.75";
@@ -484,8 +491,10 @@
                 label.style.marginBottom = "2px";
                 spark.append(label);
                 const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-                svg.setAttribute("width", w);
-                svg.setAttribute("height", h);
+                svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+                svg.setAttribute("width", "100%");
+                svg.setAttribute("height", String(h));
+                svg.setAttribute("preserveAspectRatio", "none");
                 svg.style.display = "block";
                 svg.style.cursor = "crosshair";
                 const poly = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
@@ -505,7 +514,7 @@
                 overlay.setAttribute("fill", "transparent");
                 svg.appendChild(overlay);
                 const tooltip = document.createElement("div");
-                tooltip.style.cssText = "position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px;padding:4px 6px;background:rgba(0,0,0,0.9);border-radius:4px;font-size:10px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity 0.1s;z-index:10";
+                tooltip.style.cssText = "position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px;padding:4px 6px;background:rgba(0,0,0,0.9);border-radius:4px;font-size:10px;pointer-events:none;opacity:0;transition:opacity 0.1s;z-index:10;max-width:200px";
                 spark.append(tooltip);
                 spark.append(svg);
                 const fmtDate = (ts) => {
@@ -519,17 +528,30 @@
                     const idx = Math.round((x - pad) / (w - 2 * pad) * (data.length - 1));
                     const i = Math.max(0, Math.min(idx, data.length - 1));
                     const pt = data[i];
+                    const prev = i > 0 ? data[i - 1] : null;
                     const v = values[i];
                     const px = pad + (i / (values.length - 1)) * (w - 2 * pad);
                     const py = h - pad - ((v - min) / range) * (h - 2 * pad);
                     dot.setAttribute("cx", px);
                     dot.setAttribute("cy", py);
                     dot.setAttribute("visibility", "visible");
-                    const lines = [fmtDate(pt.timeStamp), `Sales: ${fmtInt(pt.sales ?? pt.revenue ?? 0)}`];
-                    if (pt.revenue != null && pt.revenue > 0) lines.push(`Revenue: ${fmtMoney(pt.revenue)}`);
-                    if (pt.reviews != null && pt.reviews > 0) lines.push(`Reviews: ${fmtInt(pt.reviews)}`);
-                    if (pt.score != null) lines.push(`Score: ${pt.score}%`);
-                    tooltip.innerHTML = lines.join("<br>");
+                    const sales = pt.sales ?? pt.revenue ?? 0;
+                    const salesPrev = prev ? (prev.sales ?? prev.revenue ?? 0) : null;
+                    const salesChange = salesPrev != null ? Number(sales) - Number(salesPrev) : null;
+                    const revenue = pt.revenue ?? 0;
+                    const revenuePrev = prev ? (prev.revenue ?? 0) : null;
+                    const revenueChange = revenuePrev != null ? Number(revenue) - Number(revenuePrev) : null;
+                    const reviews = pt.reviews ?? 0;
+                    const reviewsPrev = prev ? (prev.reviews ?? 0) : null;
+                    const reviewsChange = reviewsPrev != null ? Number(reviews) - Number(reviewsPrev) : null;
+                    const fmtChange = (n) => (n > 0 ? `+${fmtInt(n)}` : n < 0 ? fmtInt(n) : "");
+                    const small = (t) => `<span style="font-size:8px;opacity:0.7">${t}</span>`;
+                    const parts = [fmtDate(pt.timeStamp)];
+                    parts.push(`Sales: ${salesChange != null && salesChange !== 0 ? `${fmtChange(salesChange)} ` : ""}${small(fmtCompact(sales))}`);
+                    if (revenue > 0) parts.push(`Revenue: ${revenueChange != null && revenueChange !== 0 ? `${fmtChange(revenueChange)} ` : ""}${small(fmtCompactMoney(revenue))}`);
+                    if (reviews > 0) parts.push(`Reviews: ${reviewsChange != null && reviewsChange !== 0 ? `${fmtChange(reviewsChange)} ` : ""}${small(fmtCompact(reviews))}`);
+                    if (pt.score != null) parts.push(`Score: ${pt.score}%`);
+                    tooltip.innerHTML = parts.join("<br>");
                     tooltip.style.opacity = "1";
                 });
                 overlay.addEventListener("mouseleave", () => {
