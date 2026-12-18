@@ -37,13 +37,11 @@ A Chrome extension that adds Gamalytic game analytics data as an overlay on Stea
 
 ## Screenshots
 
-_Screenshots below show the previous floating-overlay layout._
+**Stats strip (default):**
+![Stats strip](bodycam-compact.png)
 
-**Compact View (Default):**
-![Compact View](silksong-compact.png)
-
-**Detailed View (On Hover):**
-![Hover View](silksong-hover.png)
+**Detailed view (on hover):**
+![Hover view](bodycam-hover.png)
 
 ## How it works
 
