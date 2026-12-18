@@ -2,7 +2,7 @@
 
 <img width="723" height="312" alt="image" src="https://github.com/user-attachments/assets/b37eb9cc-6137-4bef-ba7e-ac4fe60344fe" />
 
-Gamalytic stats built into Steam game pages, no floating overlay.
+Minimal Gamalytic stats built into Steam game pages, no floating overlay.
 
 ## Features
 
