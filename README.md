@@ -1,4 +1,4 @@
-# Steam Gamalytic Overlay 2.0
+# Minimal Steam Gamalytic Overlay 2.0
 
 <img width="723" height="312" alt="image" src="https://github.com/user-attachments/assets/b37eb9cc-6137-4bef-ba7e-ac4fe60344fe" />
 
