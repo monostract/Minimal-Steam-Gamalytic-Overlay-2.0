@@ -12,11 +12,20 @@ A Chrome extension that adds Gamalytic game analytics data as an overlay on Stea
 
 ## Installation (Developer Mode)
 
-1. **Download or clone this repository**
+1. **Download the extension**
+
+    **Easiest way (no tools needed):**
+
+    - At the top of this page, click the green **Code** button
+    - Click **Download ZIP**
+    - Find the downloaded file (usually in your Downloads folder), right-click it and choose **Extract All**
+    - You'll get a folder called `steam-gamalytic-overlay-2.0-main`. Keep it somewhere you won't delete it, because Chrome loads the extension from this folder
+
+    **Or, if you use git:**
 
     ```bash
-    git clone https://github.com/batiali/steam-gamalytic-overlay.git
-    cd steam-gamalytic-overlay
+    git clone https://github.com/monostract/steam-gamalytic-overlay-2.0.git
+    cd steam-gamalytic-overlay-2.0
     ```
 
 2. **Open Chrome Extensions page**
@@ -27,7 +36,7 @@ A Chrome extension that adds Gamalytic game analytics data as an overlay on Stea
 3. **Load the extension**
 
     - Click "Load unpacked"
-    - Select the project folder (`steam-gamalytic-overlay`)
+    - Select the folder you extracted or cloned (the one that contains `manifest.json`)
     - The extension should now appear in your extensions list
 
 4. **Use the extension**
