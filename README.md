@@ -6,7 +6,8 @@ A Chrome extension that adds Gamalytic game analytics data as an overlay on Stea
 
 -   Displays game analytics (copies sold, revenue, review scores) directly on Steam store pages
 -   Shows wishlist data for unreleased games
--   Click the overlay to open the full game page on Gamalytic
+-   Stats sit inside Steam's info panel (under developer/publisher), so they never cover page buttons
+-   Hover the stats strip for full details; click the ↗ icon to open the game on Gamalytic
 -   Works on any Steam app page (`https://store.steampowered.com/app/*`)
 
 ## Installation (Developer Mode)
@@ -31,10 +32,12 @@ A Chrome extension that adds Gamalytic game analytics data as an overlay on Stea
 
 4. **Use the extension**
     - Navigate to any Steam game page (e.g., `https://store.steampowered.com/app/730/`)
-    - Look for the dark overlay box in the top-right corner
-    - Click the overlay to open the game's Gamalytic page
+    - Look for the stats strip under the developer/publisher rows, next to the header image
+    - Hover it for full details; click the ↗ icon to open the game's Gamalytic page
 
 ## Screenshots
+
+_Screenshots below show the previous floating-overlay layout._
 
 **Compact View (Default):**
 ![Compact View](silksong-compact.png)
@@ -48,7 +51,7 @@ The extension automatically detects when you're viewing a Steam app page and:
 
 -   Extracts the App ID from the URL
 -   Fetches analytics data from the Gamalytic API
--   Displays key metrics in a floating overlay
+-   Displays key metrics in a strip inside Steam's info panel (falls back to a floating box if Steam's layout changes)
 -   Shows different data for released vs unreleased games
 
 ## Permissions

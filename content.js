@@ -199,35 +199,49 @@
 
         const box = document.createElement("div");
 
-        // Calculate position based on page width
-        const pageWidth = window.innerWidth;
-        const rightPosition =
-            pageWidth > 1260 ? `${(pageWidth - 1260) / 2 + 12}px` : "12px";
+        // Find Steam's info panel beside the header image (reviews, release date, developer)
+        const anchor =
+            document.querySelector(".glance_ctn_responsive_left") ||
+            document.querySelector(".glance_ctn");
+        const inline = !!anchor;
 
-        Object.assign(box.style, {
-            position: "fixed",
-            top: "150px",
-            right: rightPosition,
-            zIndex: "2147483647",
-            background: "rgba(0,0,0,0.84)",
-            color: "#fff",
-            font: "12px/1.45 system-ui, -apple-system, Segoe UI, Arial",
-            padding: "8px 10px",
-            borderRadius: "6px",
-            boxShadow: "0 2px 10px rgba(0,0,0,0.45)",
-            maxWidth: "200px",
-            pointerEvents: "auto",
-            whiteSpace: "nowrap",
-            cursor: "default",
-            transition: "all 0.2s ease",
-        });
+        Object.assign(box.style, inline
+            ? {
+                position: "relative",
+                marginTop: "10px",
+                marginRight: "12px",
+                padding: "6px 8px",
+                background: "rgba(0,0,0,0.25)",
+                borderRadius: "3px",
+                color: "#c6d4df",
+                font: "12px/1.45 'Motiva Sans', Arial, Helvetica, sans-serif",
+                cursor: "default",
+            }
+            : {
+                // Fallback if Steam changes its layout: old floating box
+                position: "fixed",
+                top: "150px",
+                right: "12px",
+                zIndex: "2147483647",
+                background: "rgba(0,0,0,0.84)",
+                color: "#fff",
+                font: "12px/1.45 system-ui, -apple-system, Segoe UI, Arial",
+                padding: "8px 10px",
+                borderRadius: "6px",
+                boxShadow: "0 2px 10px rgba(0,0,0,0.45)",
+                maxWidth: "200px",
+                whiteSpace: "nowrap",
+                cursor: "default",
+            });
         box.id = id;
 
         // Create compact view
         const compactView = document.createElement("div");
         compactView.style.display = "flex";
-        compactView.style.flexDirection = "column";
-        compactView.style.gap = "2px";
+        compactView.style.flexDirection = inline ? "row" : "column";
+        compactView.style.flexWrap = "wrap";
+        compactView.style.alignItems = "baseline";
+        compactView.style.gap = inline ? "2px 12px" : "2px";
         compactView.style.fontSize = "11px";
 
         // Create detailed view
@@ -236,6 +250,20 @@
         detailedView.style.flexDirection = "column";
         detailedView.style.gap = "4px";
         detailedView.style.position = "relative";
+        if (inline) {
+            Object.assign(detailedView.style, {
+                position: "absolute",
+                zIndex: "2147483647",
+                width: "300px",
+                padding: "10px 12px",
+                background: "rgba(0,0,0,0.92)",
+                color: "#fff",
+                borderRadius: "6px",
+                boxShadow: "0 2px 10px rgba(0,0,0,0.45)",
+                whiteSpace: "nowrap",
+                boxSizing: "border-box",
+            });
+        }
 
         const openBtn = document.createElement("button");
         openBtn.type = "button";
@@ -266,19 +294,44 @@
         box.appendChild(detailedView);
 
         // Hover events
-        box.addEventListener("mouseenter", () => {
+        let hideTimer = null;
+        const showDetails = () => {
+            clearTimeout(hideTimer);
+            if (inline) {
+                // Place the popover right under the strip (in page coordinates)
+                const r = box.getBoundingClientRect();
+                detailedView.style.left = r.left + window.scrollX + "px";
+                detailedView.style.top = r.bottom + window.scrollY + 2 + "px";
+                detailedView.style.display = "flex";
+                return;
+            }
             compactView.style.display = "none";
             detailedView.style.display = "flex";
             box.style.maxWidth = audienceOverlap.length > 0 ? "320px" : "300px";
             box.style.padding = "10px 12px";
-        });
-
-        box.addEventListener("mouseleave", () => {
+        };
+        const hideDetails = () => {
+            if (inline) {
+                detailedView.style.display = "none";
+                return;
+            }
             compactView.style.display = "flex";
             detailedView.style.display = "none";
             box.style.maxWidth = "200px";
             box.style.padding = "8px 10px";
-        });
+        };
+        // Small delay so the mouse can travel from the strip into the popover
+        const scheduleHide = () => {
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(hideDetails, inline ? 250 : 0);
+        };
+
+        box.addEventListener("mouseenter", showDetails);
+        box.addEventListener("mouseleave", scheduleHide);
+        if (inline) {
+            detailedView.addEventListener("mouseenter", () => clearTimeout(hideTimer));
+            detailedView.addEventListener("mouseleave", scheduleHide);
+        }
 
         const line = (label, value, diffValue = null) => {
             const row = document.createElement("div");
@@ -306,24 +359,21 @@
         };
 
         // Compact view content
-        if (released) {
-            const soldText = `Sold: ${fmtCompact(copiesSold)}`;
-            const revenueText = `Revenue: ${fmtCompact(revenue)}`;
-            const reviewText = `Reviews: ${
-                reviewScore ? Math.round(Number(reviewScore)) + "%" : "N/A"
-            }`;
-
-            compactView.innerHTML = `
-                <div style="font-weight: 600;">${soldText}</div>
-                <div style="font-weight: 600;">${revenueText}</div>
-                <div style="font-weight: 600;">${reviewText}</div>
-            `;
+        const stat = (label, value) => inline
+            ? `<span><span style="color:#556772;text-transform:uppercase;font-size:10px">${label}</span> <span style="color:#66c0f4;font-weight:600">${value}</span></span>`
+            : `<div style="font-weight:600">${label}: ${value}</div>`;
+        const brand = "";
+        if (error && !released) {
+            compactView.innerHTML = brand + stat("Status", "No data");
+        } else if (released) {
+            compactView.innerHTML = brand +
+                stat("Sold", fmtCompact(copiesSold)) +
+                stat("Revenue", fmtCompactMoney(revenue)) +
+                stat("Reviews", reviewScore ? Math.round(Number(reviewScore)) + "%" : "N/A");
         } else {
-            const wishlistText = `Wishlists: ${fmtCompact(wishlists)}`;
-            compactView.innerHTML = `
-                <div style="font-weight: 600;">${wishlistText}</div>
-                <div style="font-weight: 600;">Status: Unreleased</div>
-            `;
+            compactView.innerHTML = brand +
+                stat("Wishlists", fmtCompact(wishlists)) +
+                stat("Status", "Unreleased");
         }
 
         // Detailed view header
@@ -620,16 +670,12 @@
             released,
         });
 
-        // Add resize listener to update position
-        const updatePosition = () => {
-            const pageWidth = window.innerWidth;
-            const rightPosition =
-                pageWidth > 1260 ? `${(pageWidth - 1260) / 2 + 12}px` : "12px";
-            box.style.right = rightPosition;
-        };
-
-        window.addEventListener("resize", updatePosition);
-
-        document.body.appendChild(box);
+        if (inline) {
+            anchor.appendChild(box);
+            // Popover lives on <body> so it isn't cut off by Steam's panel
+            document.body.appendChild(detailedView);
+        } else {
+            document.body.appendChild(box);
+        }
     }
 })();
